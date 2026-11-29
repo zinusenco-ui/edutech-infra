@@ -1,0 +1,62 @@
+# alert.rules.yml — Alertes sur seuils critiques
+# Visibles dans Grafana > Alerting > Alert rules (règles gérées par la source Prometheus).
+groups:
+  - name: edutech-hotes
+    rules:
+      - alert: MemoireSaturee
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+        for: 2m
+        labels: { severity: critique }
+        annotations:
+          summary: "Mémoire saturée sur {{ $labels.instance }}"
+          description: "Utilisation mémoire : {{ $value | printf \"%.1f\" }} %"
+
+      - alert: EspaceDisqueFaible
+        expr: |
+          node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} * 100 < 10
+        for: 5m
+        labels: { severity: critique }
+        annotations:
+          summary: "Espace disque faible sur {{ $labels.instance }} ({{ $labels.mountpoint }})"
+          description: "Espace libre : {{ $value | printf \"%.1f\" }} %"
+
+      - alert: CPUElevee
+        expr: 100 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 85
+        for: 5m
+        labels: { severity: avertissement }
+        annotations:
+          summary: "CPU > 85 % sur {{ $labels.instance }}"
+
+      - alert: HoteInjoignable
+        expr: up{job="node"} == 0
+        for: 1m
+        labels: { severity: critique }
+        annotations:
+          summary: "{{ $labels.instance }} ne répond plus"
+
+  - name: edutech-conteneurs
+    rules:
+      - alert: ConteneurArrete
+        expr: absent(container_last_seen{name="edutech-api"})
+        for: 30s
+        labels: { severity: critique, conteneur: edutech-api }
+        annotations: { summary: "Conteneur edutech-api arrêté" }
+
+      - alert: ConteneurArrete
+        expr: absent(container_last_seen{name="edutech-db"})
+        for: 30s
+        labels: { severity: critique, conteneur: edutech-db }
+        annotations: { summary: "Conteneur edutech-db arrêté" }
+
+      - alert: ConteneurArrete
+        expr: absent(container_last_seen{name="edutech-portail"})
+        for: 30s
+        labels: { severity: critique, conteneur: edutech-portail }
+        annotations: { summary: "Conteneur edutech-portail arrêté" }
+
+      - alert: ConteneurArrete
+        expr: absent(container_last_seen{name="edutech-nginx"})
+        for: 30s
+        labels: { severity: critique, conteneur: edutech-nginx }
+        annotations: { summary: "Conteneur edutech-nginx arrêté" }

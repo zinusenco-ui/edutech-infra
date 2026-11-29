@@ -1,0 +1,30 @@
+# prometheus.yml — Collecte des métriques de l'infrastructure EduTech
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alert.rules.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Node Exporter : CPU, mémoire, I/O disque, réseau
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels: { instance: srv-web }
+      - targets: ["10.10.20.10:9100"]
+        labels: { instance: srv-infra }
+      - targets: ["10.10.99.10:9100"]
+        labels: { instance: bastion }
+      - targets: ["10.10.10.1:9100"]
+        labels: { instance: gw-01 }
+
+  # cAdvisor : état et ressources des conteneurs
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+        labels: { instance: srv-web }
