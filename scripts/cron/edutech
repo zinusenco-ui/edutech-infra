@@ -1,0 +1,9 @@
+# /etc/cron.d/edutech — Tâches planifiées EduTech (propriétaire root, chmod 644)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Sauvegarde chiffrée quotidienne à 2 h 15
+15 2 * * * root /opt/edutech/scripts/sauvegarde.sh >> /var/log/edutech-cron.log 2>&1
+
+# Maintenance hebdomadaire le dimanche à 3 h 30
+30 3 * * 0 root /opt/edutech/scripts/maintenance.sh >> /var/log/edutech-cron.log 2>&1
