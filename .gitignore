@@ -1,0 +1,19 @@
+# Secrets — ne jamais versionner
+docker/.env
+pki/out/
+docker/nginx/certs/*.crt
+docker/nginx/certs/*.key
+*.key
+*.pass
+
+# Sauvegardes
+*.gpg
+*.sha256
+backups/
+
+# Divers
+*.log
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,8 @@
+# Fins de ligne Unix obligatoires (Git Bash sous Windows convertit sinon en CRLF
+# et les scripts Bash échouent avec « $'\r': command not found »)
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary
